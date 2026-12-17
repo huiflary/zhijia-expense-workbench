@@ -1,0 +1,60 @@
+* { box-sizing: border-box; }
+body {
+  margin: 0; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: #f4f6f9; color: #1c2733;
+}
+main { max-width: 860px; margin: 0 auto; padding: 16px; }
+.card {
+  background: #fff; border: 1px solid #dde4ec; border-radius: 12px;
+  padding: 16px; margin: 12px 0;
+}
+.login-card { max-width: 380px; margin: 12vh auto 0; text-align: center; }
+.login-card h1 { margin: 4px 0; font-size: 24px; }
+.subtitle { color: #5b6b7c; margin: 4px 0 12px; }
+.login-card label { display: block; text-align: left; margin-bottom: 6px; font-size: 14px; }
+.login-card input {
+  width: 100%; padding: 12px; font-size: 18px; letter-spacing: 2px;
+  border: 1px solid #c3cedb; border-radius: 8px; margin-bottom: 12px;
+}
+button {
+  background: #1f4e79; color: #fff; border: 0; border-radius: 8px;
+  padding: 12px 20px; font-size: 16px; cursor: pointer; width: 100%;
+}
+button:disabled { opacity: .55; cursor: wait; }
+button.ghost { width: auto; background: transparent; color: #1f4e79; border: 1px solid #1f4e79; padding: 8px 14px; font-size: 14px; }
+.error { color: #b3261e; }
+.hint { color: #8494a7; font-size: 13px; text-align: center; }
+.board-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.board-head h1 { font-size: 22px; margin: 6px 0 0; }
+.progress { height: 10px; background: #e3eaf2; border-radius: 5px; overflow: hidden; margin: 8px 0; }
+.progress > div { height: 100%; background: #2e7d4f; }
+.totals { display: flex; flex-wrap: wrap; gap: 16px; font-size: 14px; }
+.totals b { font-size: 17px; }
+h2 { font-size: 17px; margin: 22px 0 8px; }
+h2 .count { color: #8494a7; font-size: 13px; font-weight: normal; }
+.task {
+  background: #fff; border: 1px solid #dde4ec; border-left: 4px solid #c3cedb;
+  border-radius: 10px; padding: 12px 14px; margin: 8px 0;
+}
+.task.urgent { border-left-color: #b3261e; background: #fdf3f2; }
+.task.today { border-left-color: #e08a00; background: #fff8ec; }
+.task.done { opacity: .62; }
+.task-top { display: flex; justify-content: space-between; gap: 10px; }
+.task-title { font-weight: 600; }
+.task-detail { color: #41556b; font-size: 14px; margin-top: 2px; }
+.amount { font-weight: 700; white-space: nowrap; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: #5b6b7c; margin-top: 8px; }
+.badge {
+  display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px;
+  background: #e3eaf2; color: #1f4e79;
+}
+.badge.待提单 { background: #fff1d6; color: #8a5a00; }
+.badge.待定 { background: #fbe3e1; color: #b3261e; }
+.badge.预留 { background: #e6def7; color: #4b3485; }
+.badge.已用 { background: #dff0e4; color: #2e7d4f; }
+.note { font-size: 13px; color: #5b6b7c; margin-top: 6px; }
+.empty { color: #8494a7; padding: 8px 2px; }
+table.summary { width: 100%; border-collapse: collapse; font-size: 14px; }
+table.summary th, table.summary td { padding: 7px 8px; border-bottom: 1px solid #e3eaf2; text-align: right; }
+table.summary th:first-child, table.summary td:first-child { text-align: left; }
+</style>

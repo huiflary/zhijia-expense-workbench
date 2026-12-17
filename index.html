@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>智家鲸理项目 · 费用提单工作台</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="app">
+  <section id="login" class="card login-card">
+    <h1>智家鲸理项目</h1>
+    <p class="subtitle">费用提单工作台（只读）</p>
+    <form id="login-form">
+      <label for="code">授权码</label>
+      <input id="code" type="password" inputmode="numeric" autocomplete="off"
+             placeholder="请输入你的授权码" required>
+      <button type="submit" id="login-btn">查看我的任务</button>
+      <p id="login-error" class="error" hidden></p>
+    </form>
+    <p class="hint">所有人使用同一地址，输入各自授权码后只显示本人任务。</p>
+  </section>
+
+  <section id="board" hidden>
+    <header class="board-head">
+      <div>
+        <h1 id="board-title"></h1>
+        <p id="board-subtitle" class="subtitle"></p>
+      </div>
+      <button id="logout" type="button" class="ghost">退出</button>
+    </header>
+    <div id="content"></div>
+    <p class="hint">只读页面：状态以管理员确认的日程表为准，本页不能修改。</p>
+  </section>
+</main>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
