@@ -40,7 +40,11 @@ async function unlock(code) {
 // ---- rendering -------------------------------------------------------------
 
 const OPEN_STATUSES = ["待提单", "待定", "预留"];
+const DONE_STATUSES = ["已用", "已提单", "已完成"];
 const isOpen = (t) => OPEN_STATUSES.includes(t.status);
+const isDone = (t) => DONE_STATUSES.includes(t.status);
+let currentData = null;
+let showDone = false;
 const nextDeadline = (t) =>
   [t.invoiceDue, t.submitDate].filter(Boolean).sort()[0] || "9999-12-31";
 
@@ -76,6 +80,7 @@ function section(title, tasks, today, showOwner) {
 }
 
 function render(data) {
+  currentData = data;
   const today = todayShanghai();
   const isAdmin = data.role === "admin";
   $("board-title").textContent =
@@ -94,7 +99,11 @@ function render(data) {
     <div class="note">已使用 ${pct.toFixed(1)}%</div>
   </div>`;
 
+  const doneCount = data.tasks.filter(isDone).length;
+  html += `<label class="show-done"><input type="checkbox" id="show-done"${showDone ? " checked" : ""}> 显示已提/已用（${doneCount} 笔）</label>`;
+
   const open = data.tasks.filter(isOpen);
+  const visible = (tasks) => showDone ? tasks : tasks.filter((t) => !isDone(t));
   const urgent = open.filter((t) => nextDeadline(t) <= today)
     .sort((a, b) => nextDeadline(a).localeCompare(nextDeadline(b)));
   const upcoming = open.filter((t) => nextDeadline(t) > today)
@@ -128,13 +137,17 @@ function render(data) {
 
     for (const o of owners) {
       html += section(`${o}的全部任务`,
-        data.tasks.filter((t) => t.owner === o), today, false);
+        visible(data.tasks.filter((t) => t.owner === o)), today, false);
     }
   } else {
-    html += section("我的全部任务", data.tasks, today, false);
+    html += section("我的全部任务", visible(data.tasks), today, false);
   }
 
   $("content").innerHTML = html;
+  $("show-done").addEventListener("change", (e) => {
+    showDone = e.target.checked;
+    render(currentData);
+  });
   $("login").hidden = true;
   $("board").hidden = false;
 }

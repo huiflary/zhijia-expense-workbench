@@ -58,3 +58,5 @@ table.summary { width: 100%; border-collapse: collapse; font-size: 14px; }
 table.summary th, table.summary td { padding: 7px 8px; border-bottom: 1px solid #e3eaf2; text-align: right; }
 table.summary th:first-child, table.summary td:first-child { text-align: left; }
 </style>
+.show-done{display:flex;align-items:center;gap:8px;margin:14px 2px 2px;font-size:15px;cursor:pointer}
+.show-done input{width:18px;height:18px}
