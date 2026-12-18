@@ -55,19 +55,20 @@ function taskHtml(t, today, showOwner) {
   const cls = overdue ? "urgent" : (invoiceToday || submitToday) ? "today" : isDone(t) ? "done" : "";
   const title = t.detail && t.detail !== t.item ? `${t.item} · ${t.detail}` : t.item;
   const action = submitToday ? "今天提单" : invoiceToday ? "今天开票" : "";
+  const remind = [
+    action ? `<span class="action-banner">${action}${overdue ? "（已逾期）" : ""}</span>` : "",
+    t.invoiceDue && isOpen(t)
+      ? `<span class="invoice-remind">提前2天开票 · 开票截止 <b>${esc(t.invoiceDue)}</b></span>` : "",
+  ].filter(Boolean).join("");
   const notes = [t.note, t.source ? `费用来源：${t.source}` : ""].filter(Boolean).join("；");
   return `<article class="task ${cls}">
-    ${action ? `<div class="action-banner">${action}${overdue ? "（已逾期）" : ""}</div>` : ""}
+    <div class="submit-date">提单日期 ${esc(t.submitDate || "待定")}</div>
+    ${remind ? `<div class="remind-line">${remind}</div>` : ""}
     <div class="task-top">
       <div class="task-title-big">${esc(title)}</div>
       <div class="amount-big">${money(t.amount)}</div>
     </div>
-    <div class="key-dates">
-      <span>提单日期 <b>${esc(t.submitDate || "待定")}</b></span>
-      ${t.invoiceDue ? `<span class="invoice-remind">提前2天开票 · 开票截止 <b>${esc(t.invoiceDue)}</b></span>` : ""}
-      ${showOwner ? `<span>负责人 ${esc(t.owner)}</span>` : ""}
-      ${isDone(t) ? `<span>${esc(t.status)}</span>` : ""}
-    </div>
+    ${showOwner || isDone(t) ? `<div class="key-dates">${showOwner ? `<span>负责人 ${esc(t.owner)}</span>` : ""}${isDone(t) ? `<span>${esc(t.status)}</span>` : ""}</div>` : ""}
     ${notes ? `<div class="note-small">${esc(notes)}</div>` : ""}
   </article>`;
 }
