@@ -77,3 +77,6 @@ table.summary th:first-child, table.summary td:first-child { text-align: left; }
 .title-date-row{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-bottom:8px}
 .task-title-red{font-size:20px;font-weight:800;color:#c62828;line-height:1.35}
 .submit-date-red{font-size:20px;font-weight:800;color:#c62828;white-space:nowrap}
+.title-date-row{flex-wrap:wrap}
+.task-title-red{flex:1;min-width:180px}
+.amount-right{margin-left:auto;text-align:right}
