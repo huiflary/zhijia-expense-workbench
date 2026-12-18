@@ -60,3 +60,4 @@ table.summary th:first-child, table.summary td:first-child { text-align: left; }
 </style>
 .show-done{display:flex;align-items:center;gap:8px;margin:14px 2px 2px;font-size:15px;cursor:pointer}
 .show-done input{width:18px;height:18px}
+.summary-line{font-size:17px;line-height:1.6}

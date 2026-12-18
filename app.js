@@ -51,24 +51,25 @@ const nextDeadline = (t) =>
 function taskHtml(t, today, showOwner) {
   const overdue = isOpen(t) && nextDeadline(t) < today;
   const dueToday = isOpen(t) && nextDeadline(t) === today;
-  const cls = overdue ? "urgent" : dueToday ? "today" : t.status === "已用" ? "done" : "";
+  const cls = overdue ? "urgent" : dueToday ? "today" : isDone(t) ? "done" : "";
+  const action = t.invoiceDue && t.invoiceDue <= today && isOpen(t)
+    ? "今天开票" : t.submitDate && t.submitDate <= today && isOpen(t)
+    ? "今天提单" : "";
   const meta = [
-    `<span class="badge ${esc(t.status)}">${esc(t.status)}</span>`,
-    showOwner ? `<span>负责人：${esc(t.owner)}</span>` : "",
-    t.invoiceDue ? `<span>开票截止：${esc(t.invoiceDue)}</span>` : "",
-    t.submitDate ? `<span>提单日：${esc(t.submitDate)}</span>` : "",
+    showOwner ? `<span>${esc(t.owner)}</span>` : "",
+    action ? `<span style="font-weight:600">${action}</span>` : "",
+    t.invoiceDue ? `<span>开票截止 ${esc(t.invoiceDue)}</span>` : "",
+    t.submitDate ? `<span>提单 ${esc(t.submitDate)}</span>` : "",
     overdue ? `<span style="color:#b3261e;font-weight:600">已逾期</span>` : "",
-    dueToday ? `<span style="color:#8a5a00;font-weight:600">今天截止</span>` : "",
+    isDone(t) ? `<span>${esc(t.status)}</span>` : "",
   ].filter(Boolean).join("");
+  const title = t.detail && t.detail !== t.item ? `${t.item} · ${t.detail}` : t.item;
   return `<article class="task ${cls}">
     <div class="task-top">
-      <div><div class="task-title">${esc(t.item)}</div>
-      <div class="task-detail">${esc(t.detail)}</div></div>
+      <div class="task-title">${esc(title)}</div>
       <div class="amount">${money(t.amount)}</div>
     </div>
     <div class="meta">${meta}</div>
-    ${t.note ? `<div class="note">${esc(t.note)}</div>` : ""}
-    ${t.source ? `<div class="note">费用来源：${esc(t.source)}</div>` : ""}
   </article>`;
 }
 
@@ -83,65 +84,25 @@ function render(data) {
   currentData = data;
   const today = todayShanghai();
   const isAdmin = data.role === "admin";
-  $("board-title").textContent =
-    `${data.project} · ${isAdmin ? "管理员视图" : data.name + "的任务"}`;
-  $("board-subtitle").textContent = `目标：${data.goal} · 今天 ${today}`;
+  $("board-title").textContent = isAdmin ? "全部任务" : `${data.name}的任务`;
+  $("board-subtitle").textContent = `今天 ${today}`;
 
-  const { planningTotal, usedTotal, remainingTotal } = data.totals;
-  const pct = Math.min(100, (usedTotal / planningTotal) * 100);
-  let html = `<div class="card">
-    <div class="totals">
-      <span>规划总额 <b>${money(planningTotal)}</b></span>
-      <span>已报销占用 <b>${money(usedTotal)}</b></span>
-      <span>还需提单 <b>${money(remainingTotal)}</b></span>
-    </div>
-    <div class="progress"><div style="width:${pct.toFixed(1)}%"></div></div>
-    <div class="note">已使用 ${pct.toFixed(1)}%</div>
+  const open = data.tasks.filter(isOpen)
+    .sort((a, b) => nextDeadline(a).localeCompare(nextDeadline(b)));
+  const done = data.tasks.filter(isDone);
+  const urgent = open.filter((t) => nextDeadline(t) <= today);
+  const upcoming = open.filter((t) => nextDeadline(t) > today);
+  const openSum = open.reduce((a, t) => a + t.amount, 0);
+
+  let html = `<div class="card summary-line">
+    总共 <b>${open.length} 笔</b>待处理（${money(openSum)}），今天要处理 <b>${urgent.length} 笔</b>
   </div>`;
 
-  const doneCount = data.tasks.filter(isDone).length;
-  html += `<label class="show-done"><input type="checkbox" id="show-done"${showDone ? " checked" : ""}> 显示已提/已用（${doneCount} 笔）</label>`;
-
-  const open = data.tasks.filter(isOpen);
-  const visible = (tasks) => showDone ? tasks : tasks.filter((t) => !isDone(t));
-  const urgent = open.filter((t) => nextDeadline(t) <= today)
-    .sort((a, b) => nextDeadline(a).localeCompare(nextDeadline(b)));
-  const upcoming = open.filter((t) => nextDeadline(t) > today)
-    .sort((a, b) => nextDeadline(a).localeCompare(nextDeadline(b)));
-
-  html += section("今天要处理（含逾期）", urgent, today, isAdmin);
+  html += section("今天要处理", urgent, today, isAdmin);
   html += section("接下来", upcoming, today, isAdmin);
 
-  if (isAdmin) {
-    const byStatus = {};
-    for (const t of data.tasks) {
-      byStatus[t.status] = byStatus[t.status] || { n: 0, sum: 0 };
-      byStatus[t.status].n++; byStatus[t.status].sum += t.amount;
-    }
-    html += `<h2>状态汇总</h2><div class="card"><table class="summary">
-      <tr><th>状态</th><th>笔数</th><th>金额</th></tr>` +
-      Object.entries(byStatus).map(([s, v]) =>
-        `<tr><td>${esc(s)}</td><td>${v.n}</td><td>${money(v.sum)}</td></tr>`).join("") +
-      `</table></div>`;
-
-    const owners = [...new Set(data.tasks.map((t) => t.owner))];
-    html += `<h2>各负责人待办</h2><div class="card"><table class="summary">
-      <tr><th>负责人</th><th>待办笔数</th><th>待办金额</th><th>最近截止</th></tr>` +
-      owners.map((o) => {
-        const mine = open.filter((t) => t.owner === o);
-        const sum = mine.reduce((a, t) => a + t.amount, 0);
-        const next = mine.length
-          ? mine.map(nextDeadline).sort()[0] : "—";
-        return `<tr><td>${esc(o)}</td><td>${mine.length}</td><td>${money(sum)}</td><td>${esc(next)}</td></tr>`;
-      }).join("") + `</table></div>`;
-
-    for (const o of owners) {
-      html += section(`${o}的全部任务`,
-        visible(data.tasks.filter((t) => t.owner === o)), today, false);
-    }
-  } else {
-    html += section("我的全部任务", visible(data.tasks), today, false);
-  }
+  html += `<label class="show-done"><input type="checkbox" id="show-done"${showDone ? " checked" : ""}> 显示已提/已用（${done.length} 笔）</label>`;
+  if (showDone) html += section("已提/已用", done, today, isAdmin);
 
   $("content").innerHTML = html;
   $("show-done").addEventListener("change", (e) => {
