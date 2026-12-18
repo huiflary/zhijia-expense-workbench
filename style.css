@@ -80,3 +80,5 @@ table.summary th:first-child, table.summary td:first-child { text-align: left; }
 .title-date-row{flex-wrap:wrap}
 .task-title-red{flex:1;min-width:180px}
 .amount-right{margin-left:auto;text-align:right}
+.second-row{display:flex;align-items:center;gap:14px}
+.second-row .remind-line{margin-bottom:0;flex:1}

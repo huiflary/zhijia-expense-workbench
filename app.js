@@ -65,9 +65,11 @@ function taskHtml(t, today, showOwner) {
     <div class="title-date-row">
       <div class="task-title-red">${esc(title)}</div>
       <div class="submit-date-red">提单 ${esc(t.submitDate || "待定")}</div>
+    </div>
+    <div class="second-row">
+      <div class="remind-line">${remind}</div>
       <div class="amount-big amount-right">${money(t.amount)}</div>
     </div>
-    ${remind ? `<div class="remind-line">${remind}</div>` : ""}
     ${showOwner || isDone(t) ? `<div class="key-dates">${showOwner ? `<span>负责人 ${esc(t.owner)}</span>` : ""}${isDone(t) ? `<span>${esc(t.status)}</span>` : ""}</div>` : ""}
     ${notes ? `<div class="note-small">${esc(notes)}</div>` : ""}
   </article>`;
