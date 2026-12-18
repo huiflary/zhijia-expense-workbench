@@ -62,12 +62,12 @@ function taskHtml(t, today, showOwner) {
   ].filter(Boolean).join("");
   const notes = [t.note, t.source ? `费用来源：${t.source}` : ""].filter(Boolean).join("；");
   return `<article class="task ${cls}">
-    <div class="submit-date">提单日期 ${esc(t.submitDate || "待定")}</div>
-    ${remind ? `<div class="remind-line">${remind}</div>` : ""}
-    <div class="task-top">
-      <div class="task-title-big">${esc(title)}</div>
-      <div class="amount-big">${money(t.amount)}</div>
+    <div class="title-date-row">
+      <div class="task-title-red">${esc(title)}</div>
+      <div class="submit-date-red">提单 ${esc(t.submitDate || "待定")}</div>
     </div>
+    ${remind ? `<div class="remind-line">${remind}</div>` : ""}
+    <div class="amount-big">${money(t.amount)}</div>
     ${showOwner || isDone(t) ? `<div class="key-dates">${showOwner ? `<span>负责人 ${esc(t.owner)}</span>` : ""}${isDone(t) ? `<span>${esc(t.status)}</span>` : ""}</div>` : ""}
     ${notes ? `<div class="note-small">${esc(notes)}</div>` : ""}
   </article>`;
