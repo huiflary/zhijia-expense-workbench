@@ -61,3 +61,11 @@ table.summary th:first-child, table.summary td:first-child { text-align: left; }
 .show-done{display:flex;align-items:center;gap:8px;margin:14px 2px 2px;font-size:15px;cursor:pointer}
 .show-done input{width:18px;height:18px}
 .summary-line{font-size:17px;line-height:1.6}
+.action-banner{display:inline-block;background:#b3261e;color:#fff;font-weight:700;font-size:15px;padding:3px 12px;border-radius:999px;margin-bottom:8px}
+.task.today .action-banner{background:#8a5a00}
+.task-title-big{font-size:20px;font-weight:700;line-height:1.35}
+.amount-big{font-size:20px;font-weight:700;white-space:nowrap}
+.key-dates{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:8px;font-size:16px}
+.key-dates b{font-size:17px}
+.invoice-remind{color:#b3261e}
+.note-small{margin-top:6px;font-size:12px;color:#888;line-height:1.5}

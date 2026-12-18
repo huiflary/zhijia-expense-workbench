@@ -50,26 +50,25 @@ const nextDeadline = (t) =>
 
 function taskHtml(t, today, showOwner) {
   const overdue = isOpen(t) && nextDeadline(t) < today;
-  const dueToday = isOpen(t) && nextDeadline(t) === today;
-  const cls = overdue ? "urgent" : dueToday ? "today" : isDone(t) ? "done" : "";
-  const action = t.invoiceDue && t.invoiceDue <= today && isOpen(t)
-    ? "今天开票" : t.submitDate && t.submitDate <= today && isOpen(t)
-    ? "今天提单" : "";
-  const meta = [
-    showOwner ? `<span>${esc(t.owner)}</span>` : "",
-    action ? `<span style="font-weight:600">${action}</span>` : "",
-    t.invoiceDue ? `<span>开票截止 ${esc(t.invoiceDue)}</span>` : "",
-    t.submitDate ? `<span>提单 ${esc(t.submitDate)}</span>` : "",
-    overdue ? `<span style="color:#b3261e;font-weight:600">已逾期</span>` : "",
-    isDone(t) ? `<span>${esc(t.status)}</span>` : "",
-  ].filter(Boolean).join("");
+  const invoiceToday = isOpen(t) && t.invoiceDue && t.invoiceDue <= today;
+  const submitToday = isOpen(t) && t.submitDate && t.submitDate <= today;
+  const cls = overdue ? "urgent" : (invoiceToday || submitToday) ? "today" : isDone(t) ? "done" : "";
   const title = t.detail && t.detail !== t.item ? `${t.item} · ${t.detail}` : t.item;
+  const action = submitToday ? "今天提单" : invoiceToday ? "今天开票" : "";
+  const notes = [t.note, t.source ? `费用来源：${t.source}` : ""].filter(Boolean).join("；");
   return `<article class="task ${cls}">
+    ${action ? `<div class="action-banner">${action}${overdue ? "（已逾期）" : ""}</div>` : ""}
     <div class="task-top">
-      <div class="task-title">${esc(title)}</div>
-      <div class="amount">${money(t.amount)}</div>
+      <div class="task-title-big">${esc(title)}</div>
+      <div class="amount-big">${money(t.amount)}</div>
     </div>
-    <div class="meta">${meta}</div>
+    <div class="key-dates">
+      <span>提单日期 <b>${esc(t.submitDate || "待定")}</b></span>
+      ${t.invoiceDue ? `<span class="invoice-remind">提前2天开票 · 开票截止 <b>${esc(t.invoiceDue)}</b></span>` : ""}
+      ${showOwner ? `<span>负责人 ${esc(t.owner)}</span>` : ""}
+      ${isDone(t) ? `<span>${esc(t.status)}</span>` : ""}
+    </div>
+    ${notes ? `<div class="note-small">${esc(notes)}</div>` : ""}
   </article>`;
 }
 
